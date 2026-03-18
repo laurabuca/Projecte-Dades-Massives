@@ -129,6 +129,7 @@ if __name__ == "__main__":
 
 
 
+import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
 
@@ -143,7 +144,7 @@ print(df.head())
 
 
 # ==============================
-# PREGUNTA 1 — Barris més cars/barats
+# Barris més cars i més barats
 # ==============================
 
 mean_price_neigh = (
@@ -152,25 +153,40 @@ mean_price_neigh = (
     .sort_values(ascending=False)
 )
 
+top_expensive = mean_price_neigh.head(10)
+top_cheapest = mean_price_neigh.tail(10).sort_values()
+
 print("\nTOP 10 barris més cars:")
-print(mean_price_neigh.head(10))
+print(top_expensive)
 
 print("\nTOP 10 barris més barats:")
-print(mean_price_neigh.tail(10))
+print(top_cheapest)
+
+most_expensive = mean_price_neigh.idxmax()
+cheapest = mean_price_neigh.idxmin()
+
+print("\nBarri més car:", most_expensive)
+print("Barri més barat:", cheapest)
 
 diff = mean_price_neigh.max() - mean_price_neigh.min()
-print("\nDiferència preu barri més car vs més barat:", round(diff,2))
+print("Diferència preu barri més car vs més barat:", round(diff,2))
 
 
-plt.figure()
-mean_price_neigh.head(10).sort_values().plot(kind="barh")
+plt.figure(figsize=(8,5))
+top_expensive.sort_values().plot(kind="barh")
 plt.title("Top 10 barris més cars")
+plt.xlabel("Preu mitjà")
+plt.show()
+
+plt.figure(figsize=(8,5))
+top_cheapest.plot(kind="barh", color="green")
+plt.title("Top 10 barris més barats")
 plt.xlabel("Preu mitjà")
 plt.show()
 
 
 # ==============================
-# PREGUNTA 2 — Tipus vivenda més cara
+# Tipus de vivenda més cara
 # ==============================
 
 mean_price_room = (
@@ -182,18 +198,21 @@ mean_price_room = (
 print("\nPreu mitjà per tipus de vivenda:")
 print(mean_price_room)
 
+most_expensive_room = mean_price_room.idxmax()
+print("\nTipus de vivenda més car:", most_expensive_room)
 
-plt.figure()
+
+plt.figure(figsize=(6,5))
 sns.boxplot(x="room_type", y="price", data=df)
 plt.title("Distribució del preu per tipus de vivenda")
 plt.show()
 
 
 # ==============================
-# EXTRA — Preu per neighbourhood_group
+# Preu mitjà per zona gran
 # ==============================
 
-plt.figure()
+plt.figure(figsize=(6,5))
 df.groupby("neighbourhood_group")["price"].mean().sort_values().plot(kind="bar")
 plt.title("Preu mitjà per zona")
 plt.ylabel("Preu")
@@ -201,7 +220,7 @@ plt.show()
 
 
 # ==============================
-# PREGUNTA 3 — Heatmap correlació
+# Heatmap de correlacions
 # ==============================
 
 numeric_df = df.select_dtypes(include="number")
@@ -215,10 +234,32 @@ plt.show()
 
 
 # ==============================
-# Scatter reviews vs price
+# Relació reviews i preu segons zona
 # ==============================
 
-plt.figure()
-sns.scatterplot(x="number_of_reviews", y="price", data=df)
-plt.title("Relació entre reviews i preu")
+plt.figure(figsize=(8,6))
+sns.scatterplot(
+    x="number_of_reviews",
+    y="price",
+    hue="neighbourhood_group",
+    data=df,
+    alpha=0.5
+)
+plt.title("Relació entre reviews i preu segons zona")
+plt.show()
+
+
+# ==============================
+# Relació disponibilitat anual i preu segons zona
+# ==============================
+
+plt.figure(figsize=(8,6))
+sns.scatterplot(
+    x="availability_365",
+    y="price",
+    hue="neighbourhood_group",
+    data=df,
+    alpha=0.5
+)
+plt.title("Relació entre disponibilitat anual i preu segons zona")
 plt.show()
